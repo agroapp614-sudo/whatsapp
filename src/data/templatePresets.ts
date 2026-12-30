@@ -1,0 +1,356 @@
+export type TemplatePresetGroup = 'marketing' | 'freelancing';
+
+export interface TemplatePreset {
+  id: string;
+  group: TemplatePresetGroup;
+  title: string;
+  description: string;
+  name: string;
+  category: 'MARKETING' | 'UTILITY';
+  language: string;
+  headerText?: string;
+  bodyText: string;
+  footerText?: string;
+  sampleVars: string[];
+  tags: string[];
+}
+
+export const TEMPLATE_PRESETS: TemplatePreset[] = [
+  // =========================================================================
+  // MARKETING PRESETS (11)
+  // =========================================================================
+  {
+    id: 'preset_flash_sale_promo',
+    group: 'marketing',
+    title: 'Flash Sale Promo',
+    description: 'High-urgency limited-time discount offer with promo code.',
+    name: 'flash_sale_promo',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Flash Sale Is Live',
+    bodyText:
+      'Hi {{1}}, our flash sale is live for the next {{2}} hours! Save {{3}} on selected items using code {{4}} at checkout. Reply YES if you want the direct offer link.',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Ahmed', '24', '30%', 'FLASH30'],
+    tags: ['promo', 'discount', 'urgency'],
+  },
+  {
+    id: 'preset_new_launch_alert',
+    group: 'marketing',
+    title: 'New Launch Alert',
+    description: 'Announce a fresh product or service release to subscribers.',
+    name: 'new_launch_alert',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Just Launched',
+    bodyText:
+      'Hello {{1}}, we just launched {{2}} — built to help you {{3}}. Early access pricing is available until {{4}}. Reply INFO to see full details and pricing.',
+    footerText: 'Reply STOP to unsubscribe',
+    sampleVars: ['Sara', 'Pro Plan 2.0', 'automate weekly reporting', 'Friday'],
+    tags: ['launch', 'announcement', 'product'],
+  },
+  {
+    id: 'preset_cart_followup',
+    group: 'marketing',
+    title: 'Cart Follow-Up',
+    description: 'Recover abandoned checkouts with a helpful reminder.',
+    name: 'cart_followup',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Items Waiting in Your Cart',
+    bodyText:
+      'Hi {{1}}, we noticed you left {{2}} in your cart. We saved your items at {{3}} so you can finish checkout whenever you are ready. Need help with sizing or delivery? Just reply here.',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Bilal', 'Wireless Earbuds Pro', '$49.00'],
+    tags: ['ecommerce', 'abandoned-cart', 'recovery'],
+  },
+  {
+    id: 'preset_vip_discount_code',
+    group: 'marketing',
+    title: 'VIP Discount Code',
+    description: 'Exclusive loyalty reward code for top customers.',
+    name: 'vip_discount_code',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Exclusive VIP Reward',
+    bodyText:
+      'Hey {{1}}, thank you for being a valued customer! As a VIP perk, enjoy {{2}} off your next order with private code {{3}} (valid until {{4}}). Reply SHOP for recommendations.',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Ayesha', '25%', 'VIP25', 'Sunday'],
+    tags: ['vip', 'loyalty', 'coupon'],
+  },
+  {
+    id: 'preset_seasonal_clearance',
+    group: 'marketing',
+    title: 'Seasonal Clearance',
+    description: 'Move seasonal inventory with tiered markdown messaging.',
+    name: 'seasonal_clearance',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Seasonal Clearance Event',
+    bodyText:
+      'Hi {{1}}, our {{2}} clearance event starts today with markdowns up to {{3}} while stock lasts. Visit our store or reply CATALOG before {{4}} to reserve your favorites.',
+    footerText: 'Reply STOP to unsubscribe',
+    sampleVars: ['Usman', 'Winter Collection', '50% off', '31st December'],
+    tags: ['clearance', 'seasonal', 'retail'],
+  },
+  {
+    id: 'preset_event_invite',
+    group: 'marketing',
+    title: 'Event / Webinar Invite',
+    description: 'Invite leads to a live workshop, webinar, or launch event.',
+    name: 'event_invite',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'You Are Invited',
+    bodyText:
+      'Hi {{1}}, join us live for {{2}} on {{3}} at {{4}}. We will share practical strategies and answer your questions live. Reply SEAT to confirm your free spot.',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Zainab', 'Growth Marketing Workshop', 'Tuesday', '7:00 PM PKT'],
+    tags: ['webinar', 'event', 'invite'],
+  },
+  {
+    id: 'preset_referral_reward',
+    group: 'marketing',
+    title: 'Referral Reward',
+    description: 'Turn happy buyers into brand advocates with dual rewards.',
+    name: 'referral_reward',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Share and Earn Rewards',
+    bodyText:
+      'Hi {{1}}, know a friend who would love {{2}}? Share your referral link and both of you earn {{3}} credit on your next order. Reply LINK to grab your personal referral code.',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Hamza', 'our coffee subscription', '$15'],
+    tags: ['referral', 'loyalty', 'growth'],
+  },
+  {
+    id: 'preset_winback_offer',
+    group: 'marketing',
+    title: 'Win-Back Offer',
+    description: 'Re-engage inactive customers with a comeback incentive.',
+    name: 'winback_offer',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'We Would Love You Back',
+    bodyText:
+      'Hi {{1}}, it has been a while since your last visit to {{2}}. Come back this week and claim {{3}} off your next purchase with code {{4}}. Reply HELP if you have any questions.',
+    footerText: 'Reply STOP to unsubscribe',
+    sampleVars: ['Nadia', 'FreshKart', '20%', 'WELCOME20'],
+    tags: ['winback', 'retention', 'reactivation'],
+  },
+  {
+    id: 'preset_catalog_showcase',
+    group: 'marketing',
+    title: 'Catalog Showcase',
+    description: 'Highlight featured best-sellers or a curated collection.',
+    name: 'catalog_showcase',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'New Collection Highlights',
+    bodyText:
+      'Hello {{1}}, our curated {{2}} collection is now ready to browse, featuring {{3}} starting from {{4}}. Reply VIEW and we will share the full PDF lookbook.',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Omar', 'Summer Essentials', 'linen shirts and travel bags', '$35'],
+    tags: ['catalog', 'showcase', 'bestsellers'],
+  },
+  {
+    id: 'preset_booking_reminder',
+    group: 'marketing',
+    title: 'Booking Reminder',
+    description: 'Reduce no-shows with a crisp appointment confirmation.',
+    name: 'booking_reminder',
+    category: 'UTILITY',
+    language: 'en_US',
+    headerText: 'Appointment Reminder',
+    bodyText:
+      'Hi {{1}}, this is a friendly reminder for your {{2}} appointment on {{3}} at {{4}}. Reply YES to confirm or RESCHEDULE if you need a different time.',
+    footerText: 'Thank you for booking with us',
+    sampleVars: ['Fatima', 'Consultation', 'Thursday', '3:30 PM'],
+    tags: ['reminder', 'appointment', 'utility'],
+  },
+  {
+    id: 'preset_review_request',
+    group: 'marketing',
+    title: 'Review Request',
+    description: 'Collect verified testimonials and feedback post-delivery.',
+    name: 'review_request',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'How Was Your Experience?',
+    bodyText:
+      'Hi {{1}}, thanks again for choosing {{2}}! We hope you are enjoying your {{3}}. Could you spare 30 seconds to reply with a rating from 1 to 5 or share quick feedback?',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Hassan', 'Nova Studio', 'website package'],
+    tags: ['review', 'feedback', 'post-sale'],
+  },
+
+  // =========================================================================
+  // FREELANCING PROPOSAL PRESETS (11)
+  // =========================================================================
+  {
+    id: 'preset_web_dev_pitch',
+    group: 'freelancing',
+    title: 'Web Dev Pitch',
+    description: 'Pitch a fast, conversion-focused website build or rebuild.',
+    name: 'web_dev_pitch',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Quick Website Idea',
+    bodyText:
+      'Hi {{1}}, I checked out {{2}} and noticed a few quick wins to boost load speed and mobile leads. I build modern responsive websites in {{3}} starting from {{4}}. Open to a quick preview idea?',
+    footerText: 'Reply STOP if not interested',
+    sampleVars: ['David', 'your current website', '10 days', '$650'],
+    tags: ['web-dev', 'proposal', 'outreach'],
+  },
+  {
+    id: 'preset_mobile_app_pitch',
+    group: 'freelancing',
+    title: 'Mobile App Pitch',
+    description: 'Offer iOS/Android app development for startups and SMBs.',
+    name: 'mobile_app_pitch',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Mobile App Concept',
+    bodyText:
+      'Hello {{1}}, I help businesses like {{2}} launch smooth iOS and Android apps using {{3}}. Typical MVP delivery takes {{4}} with clean UI and store deployment. Interested in seeing recent app demos?',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Alex', 'UrbanFit', 'Flutter & Firebase', '4 weeks'],
+    tags: ['mobile-app', 'mvp', 'flutter'],
+  },
+  {
+    id: 'preset_ui_ux_audit_offer',
+    group: 'freelancing',
+    title: 'UI/UX Audit Offer',
+    description: 'Lead-in audit pitch highlighting conversion bottlenecks.',
+    name: 'ui_ux_audit_offer',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Complimentary UI/UX Audit',
+    bodyText:
+      'Hi {{1}}, I put together 3 practical UX observations for {{2}} focused on improving {{3}}. Happy to send a short Loom walkthrough within {{4}} — no obligation. Would you like me to share it?',
+    footerText: 'Reply STOP if not relevant',
+    sampleVars: ['Rachel', 'your landing page', 'checkout conversions', '24 hours'],
+    tags: ['ui-ux', 'audit', 'design'],
+  },
+  {
+    id: 'preset_seo_growth_proposal',
+    group: 'freelancing',
+    title: 'SEO Growth Proposal',
+    description: 'Propose organic ranking improvements and keyword roadmap.',
+    name: 'seo_growth_proposal',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'SEO Growth Opportunity',
+    bodyText:
+      'Hi {{1}}, I spotted untapped search demand around {{2}} that {{3}} is currently missing. I can send a 1-page SEO roadmap showing how to target {{4}} over the next 90 days. Want a copy?',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Tariq', 'dental implants', 'your site', '15 high-intent keywords'],
+    tags: ['seo', 'organic', 'growth'],
+  },
+  {
+    id: 'preset_ads_management_pitch',
+    group: 'freelancing',
+    title: 'Ads Management Pitch',
+    description: 'Meta/Google paid media outreach focused on ROAS and leads.',
+    name: 'ads_management_pitch',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Paid Ads Performance Idea',
+    bodyText:
+      'Hi {{1}}, we recently helped a {{2}} brand scale qualified leads using {{3}} with strong return on ad spend. Would you be open to a brief creative review for {{4}} this week?',
+    footerText: 'Reply STOP to unsubscribe',
+    sampleVars: ['Imran', 'home decor', 'Meta & Google Ads', 'your store'],
+    tags: ['meta-ads', 'google-ads', 'roas'],
+  },
+  {
+    id: 'preset_logo_brand_kit',
+    group: 'freelancing',
+    title: 'Logo & Brand Kit',
+    description: 'Pitch visual identity, logo refresh, and social brand kits.',
+    name: 'logo_brand_kit',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Brand Identity Package',
+    bodyText:
+      'Hello {{1}}, I specialize in clean logo design and complete brand kits for {{2}}. Packages include primary logo, colors, typography, and social templates delivered in {{3}} starting at {{4}}. Want to view my portfolio?',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Maya', 'modern startups', '5 days', '$290'],
+    tags: ['branding', 'logo', 'identity'],
+  },
+  {
+    id: 'preset_video_editing_offer',
+    group: 'freelancing',
+    title: 'Video Editing Offer',
+    description: 'Offer short-form Reels/TikTok or YouTube editing retainers.',
+    name: 'video_editing_offer',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Short-Form Video Editing',
+    bodyText:
+      'Hi {{1}}, love your recent content on {{2}}! I edit high-retention Reels, Shorts, and YouTube videos with captions and motion graphics — turnaround in {{3}} for {{4}}. Open to a sample edit?',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Daniel', 'Instagram', '24–48 hours', '15 videos/month'],
+    tags: ['video', 'reels', 'editing'],
+  },
+  {
+    id: 'preset_automation_n8n_pitch',
+    group: 'freelancing',
+    title: 'Automation & n8n Pitch',
+    description: 'Pitch workflow automation using n8n, WhatsApp, CRM, and AI.',
+    name: 'automation_n8n_pitch',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Automate Manual Workflows',
+    bodyText:
+      'Hi {{1}}, I help teams automate {{2}} using n8n, webhooks, and WhatsApp CRM integrations. Most clients save {{3}} every week while responding to leads faster on {{4}}. Curious to see a live workflow?',
+    footerText: 'Reply STOP if not interested',
+    sampleVars: ['Kevin', 'lead follow-ups and invoicing', '10+ hours', 'WhatsApp'],
+    tags: ['automation', 'n8n', 'workflows'],
+  },
+  {
+    id: 'preset_shopify_revamp',
+    group: 'freelancing',
+    title: 'Shopify Store Revamp',
+    description: 'Pitch Shopify speed, product page, and CRO improvements.',
+    name: 'shopify_revamp',
+    category: 'MARKETING',
+    language: 'en_US',
+    headerText: 'Shopify Store Upgrade',
+    bodyText:
+      'Hi {{1}}, I reviewed {{2}} and noticed a couple of quick Shopify improvements to lift add-to-cart rates on mobile. I handle full theme revamps in {{3}} with {{4}} included. Want my checklist?',
+    footerText: 'Reply STOP to opt out',
+    sampleVars: ['Sana', 'your Shopify store', '7 days', 'speed optimization'],
+    tags: ['shopify', 'cro', 'ecommerce'],
+  },
+  {
+    id: 'preset_retainer_follow_up',
+    group: 'freelancing',
+    title: 'Proposal Follow-Up',
+    description: 'Polite follow-up after sending a freelance or retainer quote.',
+    name: 'retainer_follow_up',
+    category: 'UTILITY',
+    language: 'en_US',
+    headerText: 'Checking In on Proposal',
+    bodyText:
+      'Hi {{1}}, just checking in on the {{2}} proposal I shared on {{3}}. Let me know if you want to adjust scope, timeline, or kick off next {{4}}. Happy to answer any questions here.',
+    footerText: 'Looking forward to working together',
+    sampleVars: ['Michael', 'monthly web maintenance', 'Monday', 'week'],
+    tags: ['follow-up', 'retainer', 'proposal'],
+  },
+  {
+    id: 'preset_discovery_call_invite',
+    group: 'freelancing',
+    title: 'Discovery Call Invite',
+    description: 'Book a quick 15-minute scope call with a warm prospect.',
+    name: 'discovery_call_invite',
+    category: 'UTILITY',
+    language: 'en_US',
+    headerText: 'Quick 15-Min Discovery Call',
+    bodyText:
+      'Hi {{1}}, thanks for reaching out about {{2}}! I have availability on {{3}} or {{4}} for a quick 15-minute discovery call to map out scope and pricing. Which slot works best for you?',
+    footerText: 'Reply with your preferred time',
+    sampleVars: ['Chris', 'your CRM project', 'Tomorrow 4 PM', 'Thursday 11 AM'],
+    tags: ['call', 'booking', 'discovery'],
+  },
+];
