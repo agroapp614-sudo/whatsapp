@@ -1,0 +1,6 @@
+{
+  "name": "WhatsApp CRM",
+  "description": "Manage WhatsApp Business conversations, contacts, and messaging through the official Meta WhatsApp Cloud API.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

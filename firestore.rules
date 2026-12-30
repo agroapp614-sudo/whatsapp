@@ -1,0 +1,216 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Server-only collection managed exclusively by Firebase Cloud Functions v2 (Admin SDK).
+    // Holds sensitive Meta credentials (access_token, meta_app_secret, webhook_verify_token).
+    match /whatsapp_accounts/{accountId} {
+      allow read, write: if false;
+    }
+
+    // Server-only top-level message records written by webhook & sendMessage Cloud Functions.
+    match /messages/{messageId} {
+      allow read, write: if false;
+    }
+
+    // Server-only template drafts & Meta submission records managed by backend API.
+    match /template_drafts/{draftId} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(ownerId) {
+      return isSignedIn() && request.auth.uid == ownerId;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidPhone(phone) {
+      return phone is string && phone.size() >= 8 && phone.size() <= 16 && phone.matches('^\\+[1-9][0-9]{6,14}$');
+    }
+
+    function isValidWhatsAppAccount(data) {
+      return data.keys().hasAll(['ownerId', 'wabaId', 'wabaName', 'phoneNumberId', 'displayPhoneNumber', 'onboardingMode', 'status', 'webhookSubscribed', 'tokenRef', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'businessPortfolioId', 'businessPortfolioName', 'wabaId', 'wabaName', 'phoneNumberId', 'displayPhoneNumber', 'verifiedName', 'onboardingMode', 'status', 'webhookSubscribed', 'codeVerificationStatus', 'isOnBizApp', 'platformType', 'qualityRating', 'tokenRef', 'lastError', 'lastVerifiedAt', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && (!('businessPortfolioId' in data) || (data.businessPortfolioId is string && data.businessPortfolioId.size() <= 64 && data.businessPortfolioId.matches('^[0-9]+$')))
+        && isOptionalString(data, 'businessPortfolioName', 160)
+        && data.wabaId is string && data.wabaId.size() >= 1 && data.wabaId.size() <= 64 && data.wabaId.matches('^[0-9]+$')
+        && data.wabaName is string && data.wabaName.size() >= 1 && data.wabaName.size() <= 160
+        && data.phoneNumberId is string && data.phoneNumberId.size() >= 1 && data.phoneNumberId.size() <= 64 && data.phoneNumberId.matches('^[0-9]+$')
+        && data.displayPhoneNumber is string && data.displayPhoneNumber.size() >= 1 && data.displayPhoneNumber.size() <= 32
+        && isOptionalString(data, 'verifiedName', 160)
+        && data.onboardingMode in ['new_number', 'coexistence']
+        && data.status in ['waiting_verification', 'registration_pending', 'webhook_pending', 'connected', 'failed', 'disconnected']
+        && data.webhookSubscribed is bool
+        && isOptionalString(data, 'codeVerificationStatus', 64)
+        && (!('isOnBizApp' in data) || data.isOnBizApp is bool)
+        && isOptionalString(data, 'platformType', 64)
+        && isOptionalString(data, 'qualityRating', 32)
+        && isValidId(data.tokenRef)
+        && isOptionalString(data, 'lastError', 512)
+        && (!('lastVerifiedAt' in data) || data.lastVerifiedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContact(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'phone', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'name', 'phone', 'notes', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && isValidPhone(data.phone)
+        && isOptionalString(data, 'notes', 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidConversation(data) {
+      return data.keys().hasAll(['ownerId', 'accountId', 'contactPhone', 'contactName', 'unreadCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'accountId', 'contactPhone', 'contactName', 'lastMessageText', 'lastMessageDirection', 'lastMessageAt', 'lastInboundAt', 'unreadCount', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.accountId)
+        && isValidPhone(data.contactPhone)
+        && data.contactName is string && data.contactName.size() >= 1 && data.contactName.size() <= 120
+        && isOptionalString(data, 'lastMessageText', 4096)
+        && (!('lastMessageDirection' in data) || data.lastMessageDirection in ['inbound', 'outbound'])
+        && (!('lastMessageAt' in data) || data.lastMessageAt is timestamp)
+        && (!('lastInboundAt' in data) || data.lastInboundAt is timestamp)
+        && data.unreadCount is number && data.unreadCount >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMessage(data) {
+      return data.keys().hasAll(['ownerId', 'conversationId', 'accountId', 'direction', 'type', 'body', 'status', 'timestamp', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'conversationId', 'accountId', 'metaMessageId', 'direction', 'type', 'body', 'templateName', 'status', 'errorMessage', 'timestamp', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidId(data.conversationId)
+        && isValidId(data.accountId)
+        && isOptionalString(data, 'metaMessageId', 200)
+        && data.direction in ['inbound', 'outbound']
+        && data.type in ['text', 'template', 'image', 'document', 'audio', 'video', 'unknown']
+        && data.body is string && data.body.size() <= 4096
+        && isOptionalString(data, 'templateName', 128)
+        && data.status in ['received', 'accepted', 'sent', 'delivered', 'read', 'failed']
+        && isOptionalString(data, 'errorMessage', 512)
+        && data.timestamp is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /whatsappAccounts/{accountId} {
+      allow get: if isValidId(accountId) && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(accountId)
+        && isSignedIn()
+        && isValidWhatsAppAccount(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(accountId)
+        && isOwner(existing().ownerId)
+        && isValidWhatsAppAccount(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['businessPortfolioId', 'businessPortfolioName', 'wabaName', 'displayPhoneNumber', 'verifiedName', 'status', 'webhookSubscribed', 'codeVerificationStatus', 'isOnBizApp', 'platformType', 'qualityRating', 'tokenRef', 'lastError', 'lastVerifiedAt', 'updatedAt']);
+      allow delete: if isValidId(accountId) && isOwner(existing().ownerId);
+    }
+
+    match /contacts/{contactId} {
+      allow get: if isValidId(contactId) && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(contactId)
+        && isSignedIn()
+        && isValidContact(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(contactId)
+        && isOwner(existing().ownerId)
+        && isValidContact(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'phone', 'notes', 'updatedAt']);
+      allow delete: if isValidId(contactId) && isOwner(existing().ownerId);
+    }
+
+    match /conversations/{conversationId} {
+      allow get: if isValidId(conversationId) && isOwner(existing().ownerId);
+      allow list: if isSignedIn() && existing().ownerId == request.auth.uid;
+      allow create: if isValidId(conversationId)
+        && isSignedIn()
+        && isValidConversation(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/whatsappAccounts/$(incoming().accountId))
+        && get(/databases/$(database)/documents/whatsappAccounts/$(incoming().accountId)).data.ownerId == request.auth.uid;
+      allow update: if isValidId(conversationId)
+        && isOwner(existing().ownerId)
+        && isValidConversation(incoming())
+        && incoming().ownerId == existing().ownerId
+        && incoming().accountId == existing().accountId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['contactName', 'lastMessageText', 'lastMessageDirection', 'lastMessageAt', 'lastInboundAt', 'unreadCount', 'updatedAt']);
+      allow delete: if isValidId(conversationId) && isOwner(existing().ownerId);
+
+      match /messages/{messageId} {
+        function isConversationOwner() {
+          return isSignedIn()
+            && exists(/databases/$(database)/documents/conversations/$(conversationId))
+            && get(/databases/$(database)/documents/conversations/$(conversationId)).data.ownerId == request.auth.uid;
+        }
+
+        allow get: if isValidId(conversationId) && isValidId(messageId) && isOwner(existing().ownerId) && isConversationOwner();
+        allow list: if isValidId(conversationId) && isSignedIn() && existing().ownerId == request.auth.uid && isConversationOwner();
+        allow create: if isValidId(conversationId)
+          && isValidId(messageId)
+          && isSignedIn()
+          && isValidMessage(incoming())
+          && incoming().conversationId == conversationId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && isConversationOwner();
+        allow update: if isValidId(conversationId)
+          && isValidId(messageId)
+          && isOwner(existing().ownerId)
+          && isValidMessage(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().conversationId == existing().conversationId
+          && incoming().accountId == existing().accountId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'metaMessageId', 'errorMessage', 'updatedAt'])
+          && !(existing().status in ['read', 'failed'])
+          && isConversationOwner();
+        allow delete: if false;
+      }
+    }
+  }
+}

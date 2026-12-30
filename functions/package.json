@@ -1,0 +1,26 @@
+{
+  "name": "whatsapp-crm-functions",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Firebase Cloud Functions v2 backend for WhatsApp CRM Cloud API manual connect, webhook verification/ingestion, and outbound messaging.",
+  "main": "lib/index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "firebase-admin": "^12.7.0",
+    "firebase-functions": "^6.3.2"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/node": "^20.17.0",
+    "typescript": "^5.7.2"
+  }
+}
